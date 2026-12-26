@@ -217,6 +217,27 @@ details.env[open] { box-shadow: 5px 6px 0 var(--ink); }
 .forever p { max-width: 54ch; }
 .forever .sign { font-family: var(--hand); font-size: 1.9rem; line-height: 1.2; }
 
+/* Meeting my family */
+.family { max-width: 680px; background: var(--sky); color: #2B2250; border: 2px solid var(--ink); border-radius: 18px; padding: clamp(22px, 5vw, 40px); box-shadow: 8px 10px 0 var(--ink); display: grid; gap: 14px; transform: rotate(-0.5deg); }
+.family p { max-width: 56ch; font-size: 1.1rem; }
+.family .lead { font-family: var(--display); font-size: 1.5rem; line-height: 1.1; margin-top: 8px; }
+.family .tags { display: flex; flex-wrap: wrap; gap: 12px; }
+.family .tag { font-family: var(--display); font-size: 1.2rem; padding: 8px 18px; border: 2px solid #2B2250; border-radius: 999px; background: #FFF8DC; color: #2B2250; transform: rotate(var(--r, -2deg)); }
+
+/* Surprise */
+.gift { display: grid; gap: 22px; justify-items: start; max-width: 680px; }
+.gift svg { width: min(100%, 260px); height: auto; overflow: visible; display: block; transform-origin: 50% 100%; }
+.gift:not(.open) svg { animation: wobble 2.4s ease-in-out infinite; }
+.gift .lid { transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1); transform-box: fill-box; transform-origin: 0% 100%; }
+.gift.open .lid { transform: translate(-14px, -52px) rotate(-16deg); }
+.gift .pop { margin-top: 0; }
+.gift-msg { background: var(--accent); color: #FFF8DC; border: 2px solid var(--ink); border-radius: 18px; padding: clamp(22px, 5vw, 38px); box-shadow: 8px 10px 0 var(--ink); transform: rotate(-0.6deg); display: grid; gap: 12px; max-width: 680px; }
+.gift-msg h3 { font-size: clamp(2rem, 7vw, 3.2rem); }
+.gift-msg p { max-width: 48ch; font-size: 1.15rem; }
+.gift-msg .sign { font-family: var(--hand); font-size: 1.9rem; line-height: 1.2; }
+@keyframes wobble { 0%, 60%, 100% { transform: rotate(0); } 10% { transform: rotate(-3deg); } 20% { transform: rotate(3deg); } 30% { transform: rotate(-2deg); } 40% { transform: rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .gift:not(.open) svg { animation: none; } .gift .lid { transition: none; } }
+
 footer { margin-top: 72px; padding-top: 20px; border-top: 2px dashed var(--line); color: var(--muted); font-size: 0.95rem; }
 #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; }
 
@@ -276,6 +297,14 @@ footer { margin-top: 72px; padding-top: 20px; border-top: 2px dashed var(--line)
       <p>Tap a photo frame to try one of your own pictures.</p>
     </div>
     <ol class="timeline" id="timeline"></ol>
+  </section>
+
+  <section id="familySec">
+    <div class="sec-head">
+      <p class="eyebrow" id="familyEyebrow"></p>
+      <h2 id="familyTitle"></h2>
+    </div>
+    <article class="family" id="family"></article>
   </section>
 
   <section id="gallerySec">
@@ -386,7 +415,7 @@ footer { margin-top: 72px; padding-top: 20px; border-top: 2px dashed var(--line)
 
   <section id="cakeSec">
     <div class="sec-head">
-      <p class="eyebrow">Last thing</p>
+      <p class="eyebrow">Almost done</p>
       <h2>Make a wish</h2>
     </div>
     <div class="cake-wrap" id="cakeWrap">
@@ -399,6 +428,29 @@ footer { margin-top: 72px; padding-top: 20px; border-top: 2px dashed var(--line)
       </svg>
       <div class="wish" id="wish" aria-live="polite"></div>
       <button class="pop" id="blowBtn" type="button">Blow out the candles</button>
+    </div>
+  </section>
+
+  <section id="surpriseSec">
+    <div class="sec-head">
+      <p class="eyebrow" id="surpriseEyebrow"></p>
+      <h2 id="surpriseTitle"></h2>
+      <p id="surpriseHint"></p>
+    </div>
+    <div class="gift" id="gift">
+      <svg viewBox="0 0 260 240" role="img" aria-label="Gift box with a ribbon">
+        <ellipse cx="130" cy="226" rx="96" ry="9" fill="var(--ink)" opacity="0.15"/>
+        <rect x="40" y="100" width="180" height="120" rx="8" fill="var(--sky)" stroke="var(--ink)" stroke-width="3"/>
+        <rect x="116" y="100" width="28" height="120" fill="var(--flame)" stroke="var(--ink)" stroke-width="3"/>
+        <g class="lid">
+          <path d="M130 62 C100 12 56 38 96 64 Z" fill="var(--flame)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M130 62 C160 12 204 38 164 64 Z" fill="var(--flame)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="28" y="62" width="204" height="44" rx="8" fill="var(--accent)" stroke="var(--ink)" stroke-width="3"/>
+          <rect x="116" y="62" width="28" height="44" fill="var(--flame)" stroke="var(--ink)" stroke-width="3"/>
+        </g>
+      </svg>
+      <button class="pop" id="giftBtn" type="button"></button>
+      <article class="gift-msg" id="giftMsg" hidden></article>
     </div>
   </section>
 
@@ -468,6 +520,18 @@ const CONFIG = {
     { q: "Where was our first date?", options: ["An official bunk from college", "A fancy restaurant", "A movie theatre"], answer: 0 },
     { q: "How long have we been together?", options: ["6 months", "5+ years", "1 year"], answer: 1 }
   ],
+  family: {
+    eyebrow: "Now it's official",
+    title: "Meeting my family",
+    lines: [
+      "When you met my family, you came closer to me. I cannot express this feeling, it's so special.",
+      "Now you are a part of my family, officially.",
+      "How do I say this? I am in love with you again.",
+      "You know, baby, when you met my parents and talked to them, it was an emotional moment for me. After you left, when our father said “he likes you”, I felt so relieved. Yes, we did it 🥹"
+    ],
+    lead: "You are my...",
+    tags: ["better half", "partner", "janeman"]
+  },
   together: { year: 2021, month: 8, day: 3 },       // the day we started dating
   gallerySlots: 6,                                  // number of empty photo frames in "Little moments"
   /* Song: send Claude the audio file (under 15 MB) to have it play for him.
@@ -486,6 +550,15 @@ const CONFIG = {
     caught: "I knew it. I love you too, jaan.",
     afterCaught: "You said definitely. Best answer ever.",
     dodgesBeforeCaught: 7                            // how many times "Definitely yes" runs away before he can catch it
+  },
+  surprise: {
+    eyebrow: "One more thing",
+    title: "A surprise for you",
+    hint: "Tap the button to open the box.",
+    button: "Open your surprise",
+    heading: "Surprise!",
+    lines: ["I will be there with you on your birthday.", "I am not leaving before it."],
+    sign: "Happy birthday, jaan."
   },
   wishText: "Wish granted. Happy birthday, Honey.",
   footer: "Made with love by Deepika, for Honey."
@@ -859,8 +932,42 @@ const CONFIG = {
     });
   })();
 
+  /* Meeting my family */
+  (function () {
+    const F = C.family, box = $("family");
+    $("familyEyebrow").textContent = F.eyebrow;
+    $("familyTitle").textContent = F.title;
+    F.lines.forEach((t) => box.append(el("p", null, t)));
+    box.append(el("p", "lead", F.lead));
+    const tags = el("div", "tags");
+    F.tags.forEach((t, i) => {
+      const g = el("span", "tag", t);
+      g.style.setProperty("--r", (i % 2 ? 2 : -2) + "deg");
+      tags.append(g);
+    });
+    box.append(tags);
+  })();
+
   /* Closing promise */
   $("forever").append(el("h2", null, C.closing.title), el("p", null, C.closing.text), el("p", "sign", C.closing.sign));
+
+  /* Surprise */
+  (function () {
+    const S = C.surprise, box = $("gift"), btn = $("giftBtn"), msg = $("giftMsg");
+    $("surpriseEyebrow").textContent = S.eyebrow;
+    $("surpriseTitle").textContent = S.title;
+    $("surpriseHint").textContent = S.hint;
+    btn.textContent = S.button;
+    msg.append(el("h3", null, S.heading));
+    S.lines.forEach((t) => msg.append(el("p", null, t)));
+    msg.append(el("p", "sign", S.sign));
+    btn.addEventListener("click", () => {
+      const open = box.classList.toggle("open");
+      msg.hidden = !open;
+      btn.textContent = open ? "Close the box" : S.button;
+      if (open) { burst(0.5, 0.45, 170); msg.scrollIntoView({ block: "nearest" }); }
+    });
+  })();
 
   $("footer").textContent = C.footer;
 
