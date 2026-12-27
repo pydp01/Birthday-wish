@@ -238,8 +238,77 @@ details.env[open] { box-shadow: 5px 6px 0 var(--ink); }
 @keyframes wobble { 0%, 60%, 100% { transform: rotate(0); } 10% { transform: rotate(-3deg); } 20% { transform: rotate(3deg); } 30% { transform: rotate(-2deg); } 40% { transform: rotate(0); } }
 @media (prefers-reduced-motion: reduce) { .gift:not(.open) svg { animation: none; } .gift .lid { transition: none; } }
 
+/* Intro: heart and arrow */
+html:has(#intro:not([hidden])), html:has(#intro:not([hidden])) body { overflow: hidden; }
+.intro { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; gap: 30px; text-align: center; overflow: hidden; transition: opacity 0.5s ease;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 22%, var(--bg)), var(--bg) 72%); }
+.intro[hidden] { display: none; }
+.intro.fade { opacity: 0; pointer-events: none; }
+.stage { display: flex; align-items: center; gap: clamp(8px, 4vw, 28px); }
+.arrowbtn { flex: none; position: relative; z-index: 2; width: clamp(130px, 36vw, 220px); padding: 10px 0; background: none; border: 0; cursor: pointer; animation: nudge 1s ease-in-out infinite alternate; }
+.arrowbtn svg { display: block; width: 100%; height: auto; overflow: visible; }
+.arrowbtn.flying { animation: none; }
+.intro.go .arrowbtn { opacity: 0; transition: opacity 0.25s; }
+.hw { flex: none; position: relative; z-index: 1; width: clamp(150px, 40vw, 240px); transform-origin: 50% 45%; }
+.intro.go .hw { transform: scale(48); transition: transform 1s cubic-bezier(0.65, 0, 0.95, 0.5); }
+.heart { display: block; width: 100%; height: auto; overflow: visible; animation: beat 1.4s ease-in-out infinite; }
+.hw.hit .heart { animation: thump 0.45s ease-out; }
+.hint { font-family: var(--hand); font-size: 1.8rem; line-height: 1.1; color: var(--muted); }
+@keyframes nudge { to { transform: translateX(10px); } }
+@keyframes beat { 0%, 70%, 100% { transform: scale(1); } 14% { transform: scale(1.08); } 28% { transform: scale(1); } 42% { transform: scale(1.06); } }
+@keyframes thump { 0% { transform: scale(1); } 30% { transform: scale(1.22) rotate(-3deg); } 60% { transform: scale(0.95) rotate(2deg); } 100% { transform: scale(1); } }
+
+/* Welcome pop-up */
+.modal { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(30, 24, 56, 0.6);
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.modal[hidden] { display: none; }
+.modal-card { width: min(100%, 440px); background: var(--surface); border: 2px solid var(--ink); border-radius: 20px; padding: clamp(22px, 6vw, 32px); box-shadow: 8px 10px 0 var(--ink); display: grid; gap: 14px; animation: pop-in 0.5s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.modal-card h2 { font-size: clamp(1.9rem, 7vw, 2.6rem); color: var(--accent); }
+.modal-card .pop { margin-top: 6px; justify-self: start; }
+@keyframes pop-in { from { transform: scale(0.7) rotate(-3deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .heart, .arrowbtn, .modal-card { animation: none; }
+  .intro, .intro.go .hw { transition: none; }
+}
+
+/* Panda and honey pals */
+.hero-panda { position: absolute; z-index: 2; right: -8%; bottom: -16%; width: 48%; height: auto; transform: rotate(5deg); }
+.bee { position: absolute; z-index: 2; height: auto; animation: buzz 3.2s ease-in-out infinite alternate; }
+.bee.b1 { left: -4%; top: 4%; width: 46px; }
+.bee.b2 { right: 4%; top: -9%; width: 34px; animation-delay: -1.4s; }
+@keyframes buzz { 0% { transform: translate(0, 0) rotate(-6deg); } 50% { transform: translate(10px, -8px) rotate(4deg); } 100% { transform: translate(-6px, 6px) rotate(-3deg); } }
+.mpanda { width: 84px; height: auto; justify-self: start; margin-bottom: -6px; }
+.pals { display: flex; align-items: flex-end; justify-content: center; gap: 18px; margin-top: 28px; }
+.pal { height: auto; display: block; }
+.pal-panda { width: clamp(110px, 30vw, 150px); }
+.pal-pot { width: 64px; }
+.pal-bee { width: 40px; margin-bottom: 40px; animation: buzz 3.2s ease-in-out infinite alternate; }
+
+/* Accordion parts */
+.groups { margin-top: 64px; display: grid; gap: 22px; }
+.gtip { font-family: var(--hand); font-size: 1.8rem; line-height: 1.1; color: var(--muted); }
+details.group { border: 2px solid var(--ink); border-radius: 22px; background: var(--surface); box-shadow: 6px 8px 0 var(--ink); }
+details.group > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: clamp(12px, 3vw, 20px); padding: clamp(14px, 3vw, 20px); border-radius: 20px; }
+details.group > summary::-webkit-details-marker { display: none; }
+details.group[open] > summary { border-bottom: 2px solid var(--ink); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+details.g1 > summary { background: var(--sky); color: #2B2250; }
+details.g2 > summary { background: var(--accent); color: #FFF8DC; }
+details.g3 > summary { background: var(--flame); color: #2B2250; }
+.gicon { flex: none; width: clamp(56px, 16vw, 84px); height: clamp(56px, 16vw, 84px); }
+.gtext { min-width: 0; flex: 1; display: grid; gap: 2px; }
+.gnum { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.8; }
+.gtitle { font-family: var(--display); font-size: clamp(1.5rem, 5.5vw, 2.2rem); line-height: 1.05; text-wrap: balance; }
+.gsub { font-size: 0.95rem; line-height: 1.35; opacity: 0.92; }
+.chev { flex: none; width: 14px; height: 14px; margin: 0 6px 6px 0; border-right: 3px solid currentColor; border-bottom: 3px solid currentColor; transform: rotate(45deg); transition: transform 0.25s; }
+details.group[open] .chev { margin: 6px 6px 0 0; transform: rotate(-135deg); }
+.gbody { padding: 8px clamp(14px, 4vw, 32px) 48px; }
+.group section { padding-top: 56px; }
+.group section:first-child { padding-top: 32px; }
+@media (prefers-reduced-motion: reduce) { .bee, .pal-bee { animation: none; } .chev { transition: none; } }
+
 footer { margin-top: 72px; padding-top: 20px; border-top: 2px dashed var(--line); color: var(--muted); font-size: 0.95rem; }
-#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; }
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
 
 @media (max-width: 720px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
@@ -252,6 +321,61 @@ footer { margin-top: 72px; padding-top: 20px; border-top: 2px dashed var(--line)
 }
 </style>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="pandaFace" viewBox="0 0 120 110">
+      <circle cx="26" cy="22" r="16" fill="#2A2340" stroke="var(--ink)" stroke-width="3"/>
+      <circle cx="94" cy="22" r="16" fill="#2A2340" stroke="var(--ink)" stroke-width="3"/>
+      <ellipse cx="60" cy="60" rx="50" ry="44" fill="#FFFDF5" stroke="var(--ink)" stroke-width="3"/>
+      <ellipse cx="40" cy="56" rx="11" ry="15" transform="rotate(22 40 56)" fill="#2A2340"/>
+      <ellipse cx="80" cy="56" rx="11" ry="15" transform="rotate(-22 80 56)" fill="#2A2340"/>
+      <circle cx="41" cy="55" r="4.5" fill="#fff"/><circle cx="79" cy="55" r="4.5" fill="#fff"/>
+      <circle cx="42" cy="56" r="2.2" fill="#2A2340"/><circle cx="78" cy="56" r="2.2" fill="#2A2340"/>
+      <ellipse cx="60" cy="72" rx="8" ry="5.5" fill="#2A2340"/>
+      <path d="M52 81 Q60 89 68 81" fill="none" stroke="#2A2340" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="27" cy="74" rx="8" ry="5" fill="#FF8FA3" opacity="0.65"/>
+      <ellipse cx="93" cy="74" rx="8" ry="5" fill="#FF8FA3" opacity="0.65"/>
+    </symbol>
+    <symbol id="panda" viewBox="0 0 160 180">
+      <ellipse cx="52" cy="162" rx="22" ry="14" fill="#2A2340" stroke="var(--ink)" stroke-width="3"/>
+      <ellipse cx="108" cy="162" rx="22" ry="14" fill="#2A2340" stroke="var(--ink)" stroke-width="3"/>
+      <ellipse cx="80" cy="120" rx="52" ry="48" fill="#FFFDF5" stroke="var(--ink)" stroke-width="3"/>
+      <circle cx="34" cy="30" r="17" fill="#2A2340" stroke="var(--ink)" stroke-width="3"/>
+      <circle cx="126" cy="30" r="17" fill="#2A2340" stroke="var(--ink)" stroke-width="3"/>
+      <ellipse cx="80" cy="62" rx="54" ry="46" fill="#FFFDF5" stroke="var(--ink)" stroke-width="3"/>
+      <ellipse cx="58" cy="60" rx="12" ry="16" transform="rotate(22 58 60)" fill="#2A2340"/>
+      <ellipse cx="102" cy="60" rx="12" ry="16" transform="rotate(-22 102 60)" fill="#2A2340"/>
+      <circle cx="59" cy="59" r="4.8" fill="#fff"/><circle cx="101" cy="59" r="4.8" fill="#fff"/>
+      <circle cx="60" cy="60" r="2.4" fill="#2A2340"/><circle cx="100" cy="60" r="2.4" fill="#2A2340"/>
+      <ellipse cx="80" cy="76" rx="8.5" ry="6" fill="#2A2340"/>
+      <path d="M72 85 Q80 93 88 85" fill="none" stroke="#2A2340" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="40" cy="78" rx="8" ry="5" fill="#FF8FA3" opacity="0.65"/>
+      <ellipse cx="120" cy="78" rx="8" ry="5" fill="#FF8FA3" opacity="0.65"/>
+      <rect x="60" y="102" width="40" height="9" rx="3" fill="var(--accent)" stroke="var(--ink)" stroke-width="2.5"/>
+      <path d="M62 111 H98 Q104 118 104 130 V142 Q104 152 94 152 H66 Q56 152 56 142 V130 Q56 118 62 111Z" fill="#FFB81F" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+      <rect x="64" y="126" width="32" height="18" rx="4" fill="#FFF8DC" stroke="var(--ink)" stroke-width="2"/>
+      <ellipse cx="48" cy="122" rx="12" ry="24" transform="rotate(-28 48 122)" fill="#2A2340" stroke="var(--ink)" stroke-width="3"/>
+      <ellipse cx="112" cy="122" rx="12" ry="24" transform="rotate(28 112 122)" fill="#2A2340" stroke="var(--ink)" stroke-width="3"/>
+    </symbol>
+    <symbol id="honeyPot" viewBox="0 0 120 130">
+      <rect x="30" y="12" width="60" height="18" rx="6" fill="var(--accent)" stroke="var(--ink)" stroke-width="3"/>
+      <path d="M28 30 H92 Q110 42 110 72 V98 Q110 120 88 120 H32 Q10 120 10 98 V72 Q10 42 28 30Z" fill="#FFB81F" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M34 30 q0 16 7 16 q7 0 7 -16z" fill="#FFD36B" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+      <rect x="30" y="60" width="60" height="40" rx="8" fill="#FFF8DC" stroke="var(--ink)" stroke-width="2.5"/>
+      <path d="M60 92 C44 82 42 72 50 68 C55 66 59 69 60 72 C61 69 65 66 70 68 C78 72 76 82 60 92Z" fill="var(--accent)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="bee" viewBox="0 0 60 50">
+      <clipPath id="beeClip"><ellipse cx="30" cy="30" rx="18" ry="13"/></clipPath>
+      <ellipse cx="22" cy="13" rx="9" ry="6" transform="rotate(-25 22 13)" fill="#E4F3FF" stroke="var(--ink)" stroke-width="2"/>
+      <ellipse cx="38" cy="12" rx="9" ry="6" transform="rotate(20 38 12)" fill="#E4F3FF" stroke="var(--ink)" stroke-width="2"/>
+      <ellipse cx="30" cy="30" rx="18" ry="13" fill="#FFC21A" stroke="var(--ink)" stroke-width="2.5"/>
+      <g clip-path="url(#beeClip)"><rect x="22" y="14" width="5" height="32" fill="#2A2340"/><rect x="32" y="14" width="5" height="32" fill="#2A2340"/></g>
+      <circle cx="44" cy="27" r="2" fill="#2A2340"/>
+      <path d="M12 30 l-6 2 l6 2z" fill="#2A2340"/>
+    </symbol>
+  </defs>
+</svg>
+
 <main class="wrap">
   <header class="hero">
     <div>
@@ -262,6 +386,9 @@ footer { margin-top: 72px; padding-top: 20px; border-top: 2px dashed var(--line)
       <div><button class="pop" id="confettiBtn" type="button">Throw confetti</button></div>
     </div>
     <div class="hero-art" aria-hidden="true">
+      <svg class="hero-panda" viewBox="0 0 160 180"><use href="#panda"/></svg>
+      <svg class="bee b1" viewBox="0 0 60 50"><use href="#bee"/></svg>
+      <svg class="bee b2" viewBox="0 0 60 50"><use href="#bee"/></svg>
       <div class="sticker">
         <div>
           <div class="age" id="age"></div>
@@ -456,6 +583,36 @@ footer { margin-top: 72px; padding-top: 20px; border-top: 2px dashed var(--line)
 
   <footer id="footer"></footer>
 </main>
+<div class="intro" id="intro" role="dialog" aria-label="Welcome">
+  <p class="eyebrow" id="introEyebrow"></p>
+  <div class="stage">
+    <button class="arrowbtn" id="arrowBtn" type="button" aria-label="Shoot the arrow through the heart">
+      <svg viewBox="0 0 220 40" aria-hidden="true">
+        <line x1="14" y1="20" x2="196" y2="20" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+        <polygon points="190,5 219,20 190,35" fill="var(--flame)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="6,3 22,3 36,20 20,20" fill="var(--sky)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="6,37 22,37 36,20 20,20" fill="var(--sky)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <div class="hw" id="heartWrap">
+      <svg class="heart" viewBox="-4 -4 108 98" aria-hidden="true">
+        <path d="M50 85 C10 55 0 35 0 22 C0 8 12 0 25 0 C37 0 46 7 50 16 C54 7 63 0 75 0 C88 0 100 8 100 22 C100 35 90 55 50 85Z" fill="var(--accent)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M14 20 C14 13 20 9 26 9" fill="none" stroke="#FFF8DC" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+      </svg>
+    </div>
+  </div>
+  <p class="hint" id="introHint"></p>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+  <div class="modal-card">
+    <svg class="mpanda" viewBox="0 0 120 110" aria-hidden="true"><use href="#pandaFace"/></svg>
+    <h2 id="modalTitle"></h2>
+    <div id="modalBody" style="display:grid;gap:10px"></div>
+    <button class="pop" id="modalBtn" type="button"></button>
+  </div>
+</div>
+
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <script>
@@ -559,6 +716,22 @@ const CONFIG = {
     heading: "Surprise!",
     lines: ["I will be there with you on your birthday.", "I am not leaving before it."],
     sign: "Happy birthday, jaan."
+  },
+  groupsTip: "Tap a part to open it.",
+  groups: [
+    { icon: "pandaFace", viewBox: "0 0 120 110", title: "From my heart", sub: "A letter, 6 reasons, meeting my family, birthday vouchers, a quiz and a wish", items: ["letterSec", "reasonsSec", "familySec", "vouchSec", "quizSec", "cakeSec"] },
+    { icon: "honeyPot", viewBox: "0 0 120 130", title: "Our story together", sub: "Our story so far, little moments, a message from me, our song, open when letters, one question and a promise", items: ["storySec", "gallerySec", "videoSec", "songSec", "whenSec", "loveSec", "foreverSec"] },
+    { icon: "panda", viewBox: "0 0 160 180", title: "One last thing", sub: "A surprise for you", items: ["surpriseSec"] }
+  ],
+  intro: {
+    eyebrow: "Honey, this is for you",
+    hint: "Tap the arrow",
+    popupTitle: "Happy Birthday, Honey!",
+    popupLines: [
+      "I made this tiny corner of the internet just for you.",
+      "Scroll slowly, tap on everything, and don't skip the surprise at the end."
+    ],
+    popupButton: "Let's begin"
   },
   wishText: "Wish granted. Happy birthday, Honey.",
   footer: "Made with love by Deepika, for Honey."
@@ -967,6 +1140,80 @@ const CONFIG = {
       btn.textContent = open ? "Close the box" : S.button;
       if (open) { burst(0.5, 0.45, 170); msg.scrollIntoView({ block: "nearest" }); }
     });
+  })();
+
+  /* Intro: arrow through the heart, then the welcome pop-up */
+  (function () {
+    const I = C.intro;
+    const intro = $("intro"), arrowBtn = $("arrowBtn"), hw = $("heartWrap");
+    const modal = $("modal"), okBtn = $("modalBtn");
+    $("introEyebrow").textContent = I.eyebrow;
+    $("introHint").textContent = I.hint;
+    $("modalTitle").textContent = I.popupTitle;
+    I.popupLines.forEach((t) => $("modalBody").append(el("p", null, t)));
+    okBtn.textContent = I.popupButton;
+    const closeModal = () => { modal.hidden = true; };
+    okBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) closeModal(); });
+    function finish() {
+      intro.hidden = true;
+      modal.hidden = false;
+      burst(0.5, 0.4, 120);
+      okBtn.focus();
+    }
+    let started = false;
+    arrowBtn.addEventListener("click", () => {
+      if (started) return;
+      started = true;
+      if (reduce || !arrowBtn.animate) { finish(); return; }
+      const a = arrowBtn.getBoundingClientRect(), h = hw.getBoundingClientRect();
+      const dx = h.right + 10 - a.right;
+      arrowBtn.classList.add("flying");
+      const fly = arrowBtn.animate(
+        [{ transform: "translateX(0)" }, { transform: "translateX(-16px)", offset: 0.22 }, { transform: "translateX(" + dx + "px)" }],
+        { duration: 850, easing: "ease-in", fill: "forwards" }
+      );
+      fly.onfinish = () => {
+        hw.classList.add("hit");
+        burst((h.left + h.width / 2) / window.innerWidth, (h.top + h.height * 0.45) / window.innerHeight, 90);
+        setTimeout(() => intro.classList.add("go"), 450);
+        setTimeout(() => intro.classList.add("fade"), 1150);
+        setTimeout(finish, 1700);
+      };
+    });
+  })();
+
+  /* Three parts, each opens like a drawer */
+  (function () {
+    const main = document.querySelector("main.wrap");
+    const svgUse = (id, vb, cls) => {
+      const s = document.createElementNS(NS, "svg");
+      s.setAttribute("viewBox", vb);
+      s.setAttribute("aria-hidden", "true");
+      if (cls) s.setAttribute("class", cls);
+      const u = document.createElementNS(NS, "use");
+      u.setAttribute("href", "#" + id);
+      s.append(u);
+      return s;
+    };
+    const holder = el("div", "groups");
+    holder.append(el("p", "gtip", C.groupsTip));
+    C.groups.forEach((g, i) => {
+      const d = el("details", "group g" + (i + 1));
+      const s = el("summary");
+      const tx = el("span", "gtext");
+      tx.append(el("span", "gnum", "Part " + (i + 1) + " of " + C.groups.length), el("span", "gtitle", g.title), el("span", "gsub", g.sub));
+      s.append(svgUse(g.icon, g.viewBox, "gicon"), tx, el("span", "chev"));
+      const body = el("div", "gbody");
+      g.items.forEach((id) => { const sec = $(id); if (sec) body.append(sec); });
+      d.append(s, body);
+      holder.append(d);
+    });
+    const pals = el("div", "pals");
+    pals.append(svgUse("panda", "0 0 160 180", "pal pal-panda"), svgUse("honeyPot", "0 0 120 130", "pal pal-pot"), svgUse("bee", "0 0 60 50", "pal pal-bee"));
+    holder.append(pals);
+    main.insertBefore(holder, $("footer"));
   })();
 
   $("footer").textContent = C.footer;
