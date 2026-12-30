@@ -438,7 +438,7 @@ footer { margin-top: 72px; padding-top: 20px; border-top: 2px dashed var(--line)
     <div class="sec-head">
       <p class="eyebrow">More of us</p>
       <h2>Little moments</h2>
-      <p>Tap a frame to add a picture.</p>
+      <p>A few of our favourite pictures.</p>
     </div>
     <div class="gallery" id="gallery"></div>
   </section>
@@ -690,10 +690,17 @@ const CONFIG = {
     tags: ["better half", "partner", "janeman"]
   },
   together: { year: 2021, month: 8, day: 3 },       // the day we started dating
-  gallerySlots: 6,                                  // number of empty photo frames in "Little moments"
+  gallery: [
+    { photo: "gal-flowers.jpg", pos: "50% 12%", caption: "flowers" },
+    { photo: "gal-couple.jpg", pos: "50% 50%", caption: "he with me" },
+    { photo: "gal-keys.jpg", pos: "50% 32%", caption: "his key chain" },
+    { photo: "gal-painting.jpg", pos: "50% 35%", caption: "us together" },
+    { photo: "gal-hands.jpg", pos: "50% 62%", caption: "us" }
+  ],
+  gallerySlots: 5,                                  // number of empty photo frames in "Little moments"
   /* Song: send Claude the audio file (under 15 MB) to have it play for him.
      Until then, you can pick a file from your phone to try it on your own screen. */
-  song: { src: "", title: "Tu Mera Ho Gaya", subtitle: "Itna hi kaafi hai" },
+  song: { src: "our-song.mp3", title: "Tu Mera Ho Gaya", subtitle: "Itna hi kaafi hai" },
   secretMessage: "I am all yours and you are mine.",
   closing: {
     title: "Let's spend our life together.",
@@ -997,11 +1004,19 @@ const CONFIG = {
       const pol = el("div", "polaroid");
       pol.style.setProperty("--tilt", tiltList[i % tiltList.length] + "deg");
       const photo = el("label", "photo");
-      const ph = el("span", null, "Add a picture");
+      const item = (C.gallery || [])[i];
+      const ph = el("span", null, item ? "" : "Add a picture");
       photo.append(ph);
       const input = el("input");
       input.type = "file";
       input.accept = "image/*";
+      if (item) {
+        const im = el("img");
+        im.src = item.photo;
+        im.alt = item.caption || "Photo " + (i + 1);
+        if (item.pos) im.style.objectPosition = item.pos;
+        photo.append(im);
+      }
       input.id = "gallery-" + i;
       input.setAttribute("aria-label", "Choose picture " + (i + 1));
       input.addEventListener("change", () => {
@@ -1019,6 +1034,7 @@ const CONFIG = {
       });
       photo.append(input);
       pol.append(photo);
+      if (item && item.caption) pol.append(el("div", "cap", item.caption));
       g.append(pol);
     }
   })();
